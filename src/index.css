@@ -1,0 +1,100 @@
+/* LuminaPane (c) 2026 Jardar Røste Kise, MIT */
+:root {
+  color-scheme: dark;
+  --ink: #f4f6ff;
+  --ink-dim: rgba(244, 246, 255, 0.62);
+  --glass: rgba(22, 26, 44, 0.66);
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  --accent: #8fa6ff;
+  --radius-capsule: 32px;
+  --radius-panel: 22px;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; }
+body {
+  background: transparent;
+  color: var(--ink);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- dock ---- */
+.dock-root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 28px;
+}
+.dock-capsule {
+  height: 64px;
+  min-width: 220px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: var(--radius-capsule);
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)), var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 12px 32px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.dock-logo { border-radius: 14px; display: grid; place-items: center; transition: transform .15s ease; }
+.dock-logo:hover { transform: translateY(-3px) scale(1.08); }
+.dock-clock { display: flex; flex-direction: column; line-height: 1.15; }
+.dock-time { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dock-date { font-size: 12px; color: var(--ink-dim); }
+
+/* ---- menu ---- */
+.menu {
+  width: 300px;
+  border-radius: var(--radius-panel);
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03)), var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25);
+  overflow: hidden;
+  animation: menu-in .16s ease-out;
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none; } .dock-logo { transition: none; } }
+.menu-head { display: flex; align-items: center; gap: 12px; padding: 16px; }
+.menu-id { display: flex; flex-direction: column; min-width: 0; }
+.menu-id strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-id span { font-size: 12.5px; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-items { display: flex; flex-direction: column; padding: 4px 8px 8px; }
+.menu-items button { text-align: left; padding: 11px 12px; border-radius: 12px; font-size: 14px; }
+.menu-items button:hover { background: rgba(255,255,255,.1); }
+.menu-foot {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid rgba(255,255,255,.14);
+  font-size: 12px; color: var(--ink-dim);
+}
+.menu-mail { align-self: flex-start; padding: 0; color: var(--accent); font-size: 13px; user-select: text; }
+.menu-mail:hover { text-decoration: underline; }
+
+.avatar { border-radius: 50%; object-fit: cover; flex: none; }
+.avatar-fallback { display: grid; place-items: center; background: linear-gradient(135deg, #6f8cff, #b48cff); font-weight: 600; }
+
+/* ---- login ---- */
+body[data-window="login"] {
+  background: radial-gradient(120% 80% at 20% 0%, #2b3a6b 0%, #131729 60%, #0b0d18 100%);
+}
+.login { height: 100%; padding: 40px 36px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+.login h1 { margin-top: 10px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.login-sub { color: var(--ink-dim); font-size: 14px; max-width: 28ch; margin-bottom: 18px; }
+.btn { width: 100%; padding: 13px 16px; border-radius: 14px; font-size: 15px; font-weight: 500; transition: background .15s; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-primary { background: var(--accent); color: #0d1230; }
+.btn-primary:hover:not(:disabled) { background: #a5b6ff; }
+.btn-quiet { border: 1px solid var(--glass-edge); }
+.btn-quiet:hover:not(:disabled) { background: rgba(255,255,255,.08); }
+.login-note, .login-error { font-size: 13px; line-height: 1.45; max-width: 34ch; user-select: text; }
+.login-note { color: var(--ink-dim); }
+.login-error { color: #ff9fa8; }
+.login-foot { margin-top: auto; font-size: 12px; color: var(--ink-dim); }

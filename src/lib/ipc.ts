@@ -1,0 +1,25 @@
+// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import type { AppInfo, AuthProfile, AuthState } from "../types/luminapane";
+
+/** Typed wrappers around the Rust commands in src-tauri/src/commands.rs. */
+export const ipc = {
+  appInfo: () => invoke<AppInfo>("app_info"),
+  authStatus: () => invoke<AuthState>("auth_status"),
+  signInGoogle: () => invoke<AuthProfile>("auth_sign_in_google"),
+  authSkip: () => invoke<void>("auth_skip"),
+  signOut: () => invoke<void>("auth_sign_out"),
+  finishLogin: () => invoke<void>("finish_login"),
+  setDockExpanded: (expanded: boolean) => invoke<void>("set_dock_expanded", { expanded }),
+  quit: () => invoke<void>("quit_app"),
+};
+
+/** "login" or "dock". Falls back to "dock" when opened in a plain browser. */
+export function windowLabel(): string {
+  try {
+    return getCurrentWebviewWindow().label;
+  } catch {
+    return "dock";
+  }
+}
