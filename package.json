@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "LuminaPane: a floating glass dock and widget bar for Windows.",
-  "author": "Jardar Røste Kise <jardarrostekise@gmail.com>",
+  "author": "Thor <jardarrostekise@gmail.com>",
   "license": "MIT",
   "type": "module",
   "scripts": {

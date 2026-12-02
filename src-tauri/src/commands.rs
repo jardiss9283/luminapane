@@ -1,9 +1,11 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
 use crate::auth::{self, AuthState, Profile};
 use crate::layout;
+use crate::storage::settings::{Settings, SettingsStore};
+use crate::win32::{taskbar, telemetry};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -65,4 +67,24 @@ pub fn set_dock_expanded(app: AppHandle, expanded: bool) -> Result<(), String> {
 #[tauri::command]
 pub fn quit_app(app: AppHandle) {
     app.exit(0);
+}
+
+#[tauri::command]
+pub fn get_settings(app: AppHandle) -> Settings {
+    app.state::<SettingsStore>().get()
+}
+
+#[tauri::command]
+pub fn set_hide_taskbar(app: AppHandle, hidden: bool) -> Result<Settings, String> {
+    taskbar::set_hidden(hidden);
+    let settings = app
+        .state::<SettingsStore>()
+        .update(|s| s.hide_taskbar = hidden)?;
+    layout::refresh(&app);
+    Ok(settings)
+}
+
+#[tauri::command]
+pub fn system_stats() -> Result<telemetry::SystemStats, String> {
+    telemetry::read()
 }

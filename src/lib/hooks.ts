@@ -1,4 +1,4 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 import { useEffect, useState } from "react";
 
 export function useClock(intervalMs = 1000): Date {

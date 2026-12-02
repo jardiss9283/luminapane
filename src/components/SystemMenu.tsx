@@ -1,21 +1,27 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ipc } from "../lib/ipc";
-import type { AppInfo, AuthState } from "../types/luminapane";
+import type { AppInfo, AuthState, Settings } from "../types/luminapane";
 import { Avatar } from "./ui";
 
 interface Props {
   info: AppInfo;
   auth: AuthState;
+  settings: Settings;
   onClose: () => void;
 }
 
-export default function SystemMenu({ info, auth, onClose }: Props) {
+export default function SystemMenu({ info, auth, settings, onClose }: Props) {
   const profile = auth.profile;
 
   async function signOutOrIn() {
     onClose();
     await ipc.signOut();
+  }
+
+  async function toggleTaskbar() {
+    onClose();
+    await ipc.setHideTaskbar(!settings.hideTaskbar);
   }
 
   return (
@@ -29,6 +35,10 @@ export default function SystemMenu({ info, auth, onClose }: Props) {
       </header>
 
       <div className="menu-items">
+        <button role="menuitem" onClick={toggleTaskbar}>
+          {settings.hideTaskbar ? "Show the Windows taskbar" : "Hide the Windows taskbar"}
+        </button>
+        <span className="menu-hint">Ctrl+Alt+Shift+R brings the taskbar back at any time.</span>
         <button role="menuitem" onClick={signOutOrIn}>
           {auth.signedIn ? "Sign out" : "Sign in with Google"}
         </button>

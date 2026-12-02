@@ -1,4 +1,4 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {

@@ -1,4 +1,4 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 

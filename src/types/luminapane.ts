@@ -1,4 +1,4 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 export interface AuthProfile {
   email: string;
   name: string;
@@ -19,4 +19,15 @@ export interface AppInfo {
   author: string;
   contact: string;
   license: string;
+}
+
+export interface Settings {
+  hideTaskbar: boolean;
+}
+
+export interface SystemStats {
+  cpuPercent: number;
+  memPercent: number;
+  memUsedMb: number;
+  memTotalMb: number;
 }

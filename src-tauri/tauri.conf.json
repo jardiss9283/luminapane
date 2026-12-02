@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "LuminaPane",
   "version": "0.1.0",
-  "identifier": "com.jardarkise.luminapane",
+  "identifier": "com.thor.luminapane",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -46,8 +46,8 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "Jardar Røste Kise",
-    "copyright": "Copyright © 2026 Jardar Røste Kise",
+    "publisher": "Thor",
+    "copyright": "Copyright © 2026 Thor",
     "shortDescription": "A floating glass dock and widget bar for Windows.",
     "license": "MIT",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico", "icons/icon.png"],

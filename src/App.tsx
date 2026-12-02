@@ -1,11 +1,11 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 import { useCallback, useEffect, useState } from "react";
 import LoginScreen from "./components/LoginScreen";
 import SystemMenu from "./components/SystemMenu";
 import { LogoMark } from "./components/ui";
 import { useClock } from "./lib/hooks";
 import { ipc, windowLabel } from "./lib/ipc";
-import type { AppInfo, AuthState } from "./types/luminapane";
+import type { AppInfo, AuthState, Settings, SystemStats } from "./types/luminapane";
 
 export default function App() {
   return windowLabel() === "login" ? <LoginScreen /> : <Dock />;
@@ -14,6 +14,8 @@ export default function App() {
 function Dock() {
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [auth, setAuth] = useState<AuthState | null>(null);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [stats, setStats] = useState<SystemStats | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const now = useClock();
 
@@ -21,9 +23,26 @@ function Dock() {
     ipc.appInfo().then(setInfo).catch(console.error);
   }, []);
 
+  useEffect(() => {
+    let alive = true;
+    const tick = () =>
+      ipc
+        .systemStats()
+        .then((s) => alive && setStats(s))
+        .catch(() => undefined);
+    tick();
+    const id = setInterval(tick, 2000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+
   // The window grows upward to make room for the menu, then shrinks back.
   const openMenu = useCallback(async () => {
-    setAuth(await ipc.authStatus());
+    const [a, s] = await Promise.all([ipc.authStatus(), ipc.getSettings()]);
+    setAuth(a);
+    setSettings(s);
     await ipc.setDockExpanded(true);
     setMenuOpen(true);
   }, []);
@@ -55,7 +74,9 @@ function Dock() {
         if (e.target === e.currentTarget && menuOpen) void closeMenu();
       }}
     >
-      {menuOpen && info && auth && <SystemMenu info={info} auth={auth} onClose={() => void closeMenu()} />}
+      {menuOpen && info && auth && settings && (
+        <SystemMenu info={info} auth={auth} settings={settings} onClose={() => void closeMenu()} />
+      )}
 
       <div className="dock-capsule">
         <button
@@ -70,6 +91,12 @@ function Dock() {
           <span className="dock-time">{time}</span>
           <span className="dock-date">{date}</span>
         </div>
+        {stats && (
+          <div className="dock-stats">
+            <span>CPU {Math.round(stats.cpuPercent)}%</span>
+            <span>RAM {Math.round(stats.memPercent)}%</span>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 import { useId } from "react";
 import type { AuthProfile } from "../types/luminapane";
 

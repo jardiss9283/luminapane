@@ -1,4 +1,4 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 //! Google sign-in using the OAuth 2.0 loopback + PKCE flow for desktop apps.
 //! Only identity (name, email, picture) is read. Tokens are used once to fetch
 //! the profile and are never written to disk.

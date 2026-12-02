@@ -1,7 +1,7 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import type { AppInfo, AuthProfile, AuthState } from "../types/luminapane";
+import type { AppInfo, AuthProfile, AuthState, Settings, SystemStats } from "../types/luminapane";
 
 /** Typed wrappers around the Rust commands in src-tauri/src/commands.rs. */
 export const ipc = {
@@ -13,6 +13,9 @@ export const ipc = {
   finishLogin: () => invoke<void>("finish_login"),
   setDockExpanded: (expanded: boolean) => invoke<void>("set_dock_expanded", { expanded }),
   quit: () => invoke<void>("quit_app"),
+  getSettings: () => invoke<Settings>("get_settings"),
+  setHideTaskbar: (hidden: boolean) => invoke<Settings>("set_hide_taskbar", { hidden }),
+  systemStats: () => invoke<SystemStats>("system_stats"),
 };
 
 /** "login" or "dock". Falls back to "dock" when opened in a plain browser. */

@@ -1,4 +1,4 @@
-// LuminaPane (c) 2026 Jardar Røste Kise, MIT
+// LuminaPane (c) 2026 Thor, MIT
 //! Window placement for the dock and the sign-in window.
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 
@@ -44,8 +44,11 @@ fn os_work_area() -> Option<Area> {
 }
 
 fn work_area(window: &WebviewWindow) -> Option<Area> {
-    if let Some(area) = os_work_area() {
-        return Some(area);
+    // With the native taskbar hidden, the dock may use the whole screen.
+    if !crate::win32::taskbar::is_hidden() {
+        if let Some(area) = os_work_area() {
+            return Some(area);
+        }
     }
     let monitor = window.primary_monitor().ok()??;
     let pos = monitor.position();
@@ -80,8 +83,12 @@ pub fn show_dock(app: &AppHandle) -> tauri::Result<()> {
     }
     if let Some(dock) = app.get_webview_window("dock") {
         layout_dock(&dock, false)?;
-        dock.show()?;
-        dock.set_always_on_top(true)?;
+        let shown = crate::win32::window_manager::prepare_overlay(&dock)
+            .and_then(|_| crate::win32::window_manager::show_no_activate(&dock));
+        if shown.is_err() {
+            dock.show()?;
+            dock.set_always_on_top(true)?;
+        }
     }
     Ok(())
 }
@@ -104,5 +111,12 @@ pub fn show_active(app: &AppHandle) -> tauri::Result<()> {
         show_login(app)
     } else {
         show_dock(app)
+    }
+}
+
+/// Re-positions the dock, for example after the taskbar was hidden or restored.
+pub fn refresh(app: &AppHandle) {
+    if let Some(dock) = app.get_webview_window("dock") {
+        let _ = layout_dock(&dock, false);
     }
 }
