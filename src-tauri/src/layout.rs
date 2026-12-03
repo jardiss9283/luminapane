@@ -1,12 +1,16 @@
 // LuminaPane (c) 2026 Thor, MIT
 //! Window placement for the dock and the sign-in window.
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// Whether the dock window is currently expanded for a menu, so `refresh` keeps its size.
+static EXPANDED: AtomicBool = AtomicBool::new(false);
 
 /// Logical (DPI-independent) sizes. The dock keeps a transparent margin of
 /// at least 22px above and below the capsule so shadows are never clipped.
 pub const DOCK_W: f64 = 720.0;
 pub const DOCK_H: f64 = 120.0;
-pub const DOCK_EXPANDED_H: f64 = 520.0;
+pub const DOCK_EXPANDED_H: f64 = 560.0;
 const EDGE_GAP: f64 = 6.0;
 
 struct Area {
@@ -63,6 +67,7 @@ fn work_area(window: &WebviewWindow) -> Option<Area> {
 /// Centers the dock above the taskbar. `expanded` makes room for the menu,
 /// keeping the bottom edge fixed so the capsule never moves.
 pub fn layout_dock(window: &WebviewWindow, expanded: bool) -> tauri::Result<()> {
+    EXPANDED.store(expanded, Ordering::Relaxed);
     let scale = window.scale_factor()?;
     let Some(area) = work_area(window) else {
         return Ok(());
@@ -117,6 +122,6 @@ pub fn show_active(app: &AppHandle) -> tauri::Result<()> {
 /// Re-positions the dock, for example after the taskbar was hidden or restored.
 pub fn refresh(app: &AppHandle) {
     if let Some(dock) = app.get_webview_window("dock") {
-        let _ = layout_dock(&dock, false);
+        let _ = layout_dock(&dock, EXPANDED.load(Ordering::Relaxed));
     }
 }

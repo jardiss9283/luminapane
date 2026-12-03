@@ -13,6 +13,7 @@ use tauri_plugin_opener::OpenerExt;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::{TcpListener, TcpStream},
+    sync::Notify,
     time::timeout,
 };
 use url::Url;
@@ -21,6 +22,9 @@ const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const USERINFO_URL: &str = "https://openidconnect.googleapis.com/v1/userinfo";
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(180);
+
+/// Wakes a sign-in that is waiting for the browser, so the user can cancel it.
+static CANCEL: Notify = Notify::const_new();
 
 #[derive(Serialize, Deserialize, Clone, Default)]
 pub struct Profile {
@@ -106,6 +110,44 @@ pub fn state(app: &AppHandle) -> AuthState {
     }
 }
 
+/// Cancels a sign-in that is waiting for the browser.
+pub fn cancel() {
+    CANCEL.notify_waiters();
+}
+
+/// Lets a new user pick the name shown in the menu.
+pub fn set_display_name(app: &AppHandle, name: &str) -> Result<Profile, String> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 40 || name.chars().any(|c| c.is_control()) {
+        return Err("The display name must be 1 to 40 characters.".to_string());
+    }
+    let mut stored = read_stored(app);
+    let profile = stored.profile.as_mut().ok_or_else(|| "Sign in first.".to_string())?;
+    profile.name = name.to_string();
+    let updated = profile.clone();
+    write_stored(app, &stored)?;
+    Ok(updated)
+}
+
+fn describe_google_error(status: reqwest::StatusCode, body: &str) -> String {
+    #[derive(Deserialize)]
+    struct GoogleError {
+        error: Option<String>,
+        error_description: Option<String>,
+    }
+    match serde_json::from_str::<GoogleError>(body) {
+        Ok(GoogleError { error: Some(code), error_description }) => {
+            let hint = match code.as_str() {
+                "invalid_client" => " Check the Google client ID and secret this build was made with.",
+                "invalid_grant" => " The sign-in expired. Try again.",
+                _ => "",
+            };
+            format!("Google sign-in failed: {}.{hint}", error_description.unwrap_or(code))
+        }
+        _ => format!("Google rejected the sign-in ({status})."),
+    }
+}
+
 pub fn skip(app: &AppHandle) -> Result<(), String> {
     write_stored(app, &Stored { profile: None, skipped: true })
 }
@@ -160,9 +202,17 @@ pub async fn sign_in_google(app: &AppHandle) -> Result<Profile, String> {
         .open_url(auth_url.as_str(), None::<&str>)
         .map_err(|e| e.to_string())?;
 
-    let code = timeout(LOGIN_TIMEOUT, wait_for_code(&listener, &state))
-        .await
-        .map_err(|_| "Sign-in timed out. Try again.".to_string())??;
+    let code = tokio::select! {
+        result = timeout(LOGIN_TIMEOUT, wait_for_code(&listener, &state)) => {
+            result.map_err(|_| "Sign-in timed out. Try again.".to_string())??
+        }
+        _ = CANCEL.notified() => return Err("Sign-in cancelled.".to_string()),
+    };
+
+    // Bring the app back to the front after the browser step.
+    if let Some(login) = app.get_webview_window("login") {
+        let _ = login.set_focus();
+    }
 
     let client = reqwest::Client::new();
     let mut form: Vec<(&str, String)> = vec![
@@ -187,7 +237,9 @@ pub async fn sign_in_google(app: &AppHandle) -> Result<Profile, String> {
         .await
         .map_err(|e| format!("Could not reach Google: {e}"))?;
     if !resp.status().is_success() {
-        return Err(format!("Google rejected the sign-in ({}).", resp.status()));
+        let status = resp.status();
+        let body = resp.text().await.unwrap_or_default();
+        return Err(describe_google_error(status, &body));
     }
     let token: TokenResponse = resp.json().await.map_err(|e| e.to_string())?;
 

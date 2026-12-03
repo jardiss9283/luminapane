@@ -1,60 +1,80 @@
 // LuminaPane (c) 2026 Thor, MIT
+import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useState } from "react";
+import DockContainer from "./components/DockContainer";
 import LoginScreen from "./components/LoginScreen";
+import SettingsModal from "./components/SettingsModal";
+import WidgetPickerModal from "./components/WidgetPickerModal";
 import SystemMenu from "./components/SystemMenu";
-import { LogoMark } from "./components/ui";
-import { useClock } from "./lib/hooks";
+import { bus } from "./engine/EventBus";
+import { applyTheme, themeFromSettings } from "./engine/ThemeEngine";
+import { I18nProvider, useI18n } from "./i18n";
 import { ipc, windowLabel } from "./lib/ipc";
-import type { AppInfo, AuthState, Settings, SystemStats } from "./types/luminapane";
+import type { AppInfo, AuthState, Settings } from "./types/luminapane";
 
 export default function App() {
+  return (
+    <I18nProvider>
+      <Root />
+    </I18nProvider>
+  );
+}
+
+function Root() {
+  useEffect(() => {
+    ipc
+      .getSettings()
+      .then((s) => applyTheme(themeFromSettings(s)))
+      .catch(() => undefined);
+  }, []);
   return windowLabel() === "login" ? <LoginScreen /> : <Dock />;
 }
 
+type Panel = "menu" | "settings" | "widgets" | null;
+
 function Dock() {
+  const { t } = useI18n();
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [auth, setAuth] = useState<AuthState | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [stats, setStats] = useState<SystemStats | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const now = useClock();
+  const [panel, setPanel] = useState<Panel>(null);
 
   useEffect(() => {
     ipc.appInfo().then(setInfo).catch(console.error);
+    ipc.getSettings().then(setSettings).catch(console.error);
   }, []);
 
+  // Rust tells us when the Windows taskbar was restored (hotkey or tray).
   useEffect(() => {
-    let alive = true;
-    const tick = () =>
-      ipc
-        .systemStats()
-        .then((s) => alive && setStats(s))
-        .catch(() => undefined);
-    tick();
-    const id = setInterval(tick, 2000);
+    let cancelled = false;
+    let unlisten: (() => void) | undefined;
+    listen("taskbar-restored", () => bus.emit("toast", { message: t("toast.taskbarRestored") })).then((fn) => {
+      if (cancelled) fn();
+      else unlisten = fn;
+    });
     return () => {
-      alive = false;
-      clearInterval(id);
+      cancelled = true;
+      unlisten?.();
     };
-  }, []);
+  }, [t]);
 
-  // The window grows upward to make room for the menu, then shrinks back.
+  // The window grows upward to make room for a panel, then shrinks back.
   const openMenu = useCallback(async () => {
     const [a, s] = await Promise.all([ipc.authStatus(), ipc.getSettings()]);
     setAuth(a);
     setSettings(s);
     await ipc.setDockExpanded(true);
-    setMenuOpen(true);
+    setPanel("menu");
   }, []);
 
-  const closeMenu = useCallback(async () => {
-    setMenuOpen(false);
+  const closePanel = useCallback(async () => {
+    setPanel(null);
     await ipc.setDockExpanded(false);
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const close = () => void closeMenu();
+    if (panel === null) return;
+    const close = () => void closePanel();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     window.addEventListener("blur", close);
@@ -62,42 +82,33 @@ function Dock() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("blur", close);
     };
-  }, [menuOpen, closeMenu]);
-
-  const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  const date = now.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  }, [panel, closePanel]);
 
   return (
     <div
       className="dock-root"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget && menuOpen) void closeMenu();
+        if (e.target === e.currentTarget && panel !== null) void closePanel();
       }}
     >
-      {menuOpen && info && auth && settings && (
-        <SystemMenu info={info} auth={auth} settings={settings} onClose={() => void closeMenu()} />
+      {panel === "menu" && info && auth && settings && (
+        <SystemMenu
+          info={info}
+          auth={auth}
+          settings={settings}
+          onClose={() => void closePanel()}
+          onSettings={() => setPanel("settings")}
+          onWidgets={() => setPanel("widgets")}
+        />
+      )}
+      {panel === "widgets" && settings && (
+        <WidgetPickerModal settings={settings} onChange={setSettings} onBack={() => setPanel("menu")} />
+      )}
+      {panel === "settings" && settings && (
+        <SettingsModal settings={settings} onChange={setSettings} onBack={() => setPanel("menu")} />
       )}
 
-      <div className="dock-capsule">
-        <button
-          className="dock-logo"
-          aria-label="LuminaPane menu"
-          aria-expanded={menuOpen}
-          onClick={() => void (menuOpen ? closeMenu() : openMenu())}
-        >
-          <LogoMark size={34} />
-        </button>
-        <div className="dock-clock">
-          <span className="dock-time">{time}</span>
-          <span className="dock-date">{date}</span>
-        </div>
-        {stats && (
-          <div className="dock-stats">
-            <span>CPU {Math.round(stats.cpuPercent)}%</span>
-            <span>RAM {Math.round(stats.memPercent)}%</span>
-          </div>
-        )}
-      </div>
+      <DockContainer settings={settings} menuOpen={panel !== null} onToggleMenu={() => void (panel ? closePanel() : openMenu())} />
     </div>
   );
 }

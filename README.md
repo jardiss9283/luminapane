@@ -5,23 +5,18 @@ Built with Tauri v2 (Rust), React 19 and TypeScript.
 
 Author: Thor, jardarrostekise@gmail.com. License: MIT.
 
-## Status
+## What it does today
 
-Batch 2 of 4 done: project setup, sign-in, dock and menu (batch 1), plus settings storage,
-Win32 overlay helpers, taskbar hide/restore and live CPU/RAM readout (batch 2).
-Screen capture for real glass, app enumeration, media, and the widgets come next.
+- Sign in or sign up with Google (or continue without an account).
+- Glass dock above the taskbar with a menu: settings, widgets, taskbar hide/restore, sign out.
+- Widgets you can switch on and off: clock, weather, timer, battery, CPU/RAM.
+- English and Norwegian, accent colors and glass strength.
 
-## Google sign-in setup
+Still to come: frosted blur (screen capture), running apps, volume/brightness/media, clipboard.
 
-1. Open Google Cloud Console, create a project, then create an OAuth client of type **Desktop app**.
-2. Put the client ID (and the client secret Google shows for it) in
-   `%APPDATA%\com.thor.luminapane\config.json`:
-   ```json
-   { "google_client_id": "xxxx.apps.googleusercontent.com", "google_client_secret": "..." }
-   ```
-   For release builds you can instead set the build-time variables
-   `LUMINAPANE_GOOGLE_CLIENT_ID` and `LUMINAPANE_GOOGLE_CLIENT_SECRET`.
-3. LuminaPane asks only for your name, email and profile picture. It keeps no tokens.
+## Make Google sign-in work for everyone
+
+Follow [docs/GOOGLE_SETUP.md](docs/GOOGLE_SETUP.md). It takes about ten minutes, once.
 
 ## Build on Windows
 
@@ -35,14 +30,9 @@ npm run tauri build    # installer: src-tauri/target/release/bundle/nsis/
 
 ## Build without a local setup
 
-Push this folder to a GitHub repository, add the two Google secrets
-(optional), then run the **release** workflow from the Actions tab.
-It builds the Windows installer and attaches it to a draft release.
-
-## Icons
-
-The icons in `src-tauri/icons` are generated placeholders. Replace them with
-your own artwork: `npm run tauri icon path/to/logo.png`.
+Push this folder to a GitHub repository, add the two Google secrets, then run the
+**release** workflow from the Actions tab. It builds the Windows installer and attaches
+it to a draft release.
 
 ## Hiding the Windows taskbar
 
@@ -52,3 +42,13 @@ Off by default. Turn it on from the LuminaPane menu. To get the taskbar back:
 - tray icon > **Restore Windows taskbar**, or
 - if LuminaPane was killed and the taskbar is still gone:
   `powershell -ExecutionPolicy Bypass -File .\scripts\win-helper.ps1 -RestoreTaskbar`
+
+## Weather
+
+The weather widget sends your city name to Open-Meteo (free, no key). Check their terms
+before using it in a commercial product.
+
+## Icons
+
+The icons in `src-tauri/icons` are generated placeholders. Replace them with
+your own artwork: `npm run tauri icon path/to/logo.png`.

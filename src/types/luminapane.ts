@@ -23,6 +23,18 @@ export interface AppInfo {
 
 export interface Settings {
   hideTaskbar: boolean;
+  /** "en", "nb", or "" to follow the system language. */
+  language: string;
+  accent: string;
+  glassOpacity: number;
+  /** Ids of the widgets shown in the dock. */
+  widgets: string[];
+  weatherCity: string;
+}
+
+export interface Theme {
+  accent: string;
+  glassOpacity: number;
 }
 
 export interface SystemStats {

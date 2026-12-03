@@ -1,0 +1,163 @@
+// LuminaPane (c) 2026 Thor, MIT
+export type Lang = "en" | "nb";
+
+export const LANGUAGES: { code: Lang; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "nb", label: "Norsk bokmål" },
+];
+
+const en = {
+  "dock.menu": "LuminaPane menu",
+
+  "login.tabSignIn": "Sign in",
+  "login.tabSignUp": "Sign up",
+  "login.titleSignIn": "Welcome back",
+  "login.titleSignUp": "Create your profile",
+  "login.subSignIn": "Sign in with your Google account. Your password stays with Google.",
+  "login.subSignUp": "Sign up with your Google account. LuminaPane only reads your name, email and picture.",
+  "login.googleIn": "Sign in with Google",
+  "login.googleUp": "Sign up with Google",
+  "login.waiting": "Finish in your browser…",
+  "login.cancel": "Cancel",
+  "login.guest": "Continue without an account",
+  "login.nameTitle": "Choose a display name",
+  "login.nameField": "Display name",
+  "login.nameCreate": "Create profile",
+  "login.notConfigured":
+    "Google sign-in is not set up in this build. The developer needs to add a Google client ID (see docs/GOOGLE_SETUP.md).",
+  "login.madeBy": "Made by {author}",
+
+  "menu.guest": "Guest",
+  "menu.notSignedIn": "Not signed in",
+  "menu.settings": "Settings",
+  "menu.widgets": "Widgets",
+  "menu.hideTaskbar": "Hide the Windows taskbar",
+  "menu.showTaskbar": "Show the Windows taskbar",
+  "menu.taskbarHint": "Ctrl+Alt+Shift+R brings the taskbar back at any time.",
+  "menu.signOut": "Sign out",
+  "menu.signIn": "Sign in with Google",
+  "menu.quit": "Quit {name}",
+  "menu.license": "© {author}, {license} license",
+
+  "settings.back": "Back",
+  "settings.title": "Settings",
+  "settings.language": "Language",
+  "settings.accent": "Accent color",
+  "settings.glass": "Glass strength",
+
+  "widgets.title": "Widgets",
+  "widgets.hint": "Choose what appears in the dock.",
+  "widget.clock.name": "Clock",
+  "widget.clock.desc": "Time and date",
+  "widget.system.name": "System load",
+  "widget.system.desc": "CPU and memory use",
+  "widget.battery.name": "Battery",
+  "widget.battery.desc": "Charge level and charging state",
+  "widget.timer.name": "Timer",
+  "widget.timer.desc": "Focus timer: 5, 15, 25 or 45 minutes",
+  "widget.weather.name": "Weather",
+  "widget.weather.desc": "Current temperature for your city",
+  "widget.weather.city": "City",
+  "widget.weather.privacy": "Your city name is sent to Open-Meteo to look up the weather.",
+  "widget.weather.setCity": "Set a city",
+  "widget.weather.unavailable": "Weather unavailable",
+
+  "battery.charging": "Charging",
+  "timer.start": "Start",
+  "timer.pause": "Pause",
+  "timer.reset": "Reset",
+  "timer.length": "Change length",
+
+  "weather.clear": "Clear",
+  "weather.partly": "Partly cloudy",
+  "weather.overcast": "Overcast",
+  "weather.fog": "Fog",
+  "weather.drizzle": "Drizzle",
+  "weather.rain": "Rain",
+  "weather.snow": "Snow",
+  "weather.showers": "Showers",
+  "weather.thunder": "Thunderstorm",
+
+  "toast.taskbarRestored": "Windows taskbar restored",
+  "toast.timerDone": "Timer finished",
+};
+
+export type TKey = keyof typeof en;
+
+const nb: Record<TKey, string> = {
+  "dock.menu": "LuminaPane-meny",
+
+  "login.tabSignIn": "Logg inn",
+  "login.tabSignUp": "Registrer deg",
+  "login.titleSignIn": "Velkommen tilbake",
+  "login.titleSignUp": "Opprett profilen din",
+  "login.subSignIn": "Logg inn med Google-kontoen din. Passordet ditt blir hos Google.",
+  "login.subSignUp": "Registrer deg med Google-kontoen din. LuminaPane leser bare navn, e-post og bilde.",
+  "login.googleIn": "Logg inn med Google",
+  "login.googleUp": "Registrer deg med Google",
+  "login.waiting": "Fullfør i nettleseren…",
+  "login.cancel": "Avbryt",
+  "login.guest": "Fortsett uten konto",
+  "login.nameTitle": "Velg et visningsnavn",
+  "login.nameField": "Visningsnavn",
+  "login.nameCreate": "Opprett profil",
+  "login.notConfigured":
+    "Google-innlogging er ikke satt opp i denne versjonen. Utvikleren må legge inn en Google-klient-ID (se docs/GOOGLE_SETUP.md).",
+  "login.madeBy": "Laget av {author}",
+
+  "menu.guest": "Gjest",
+  "menu.notSignedIn": "Ikke logget inn",
+  "menu.settings": "Innstillinger",
+  "menu.widgets": "Widgets",
+  "menu.hideTaskbar": "Skjul Windows-oppgavelinjen",
+  "menu.showTaskbar": "Vis Windows-oppgavelinjen",
+  "menu.taskbarHint": "Ctrl+Alt+Shift+R henter oppgavelinjen tilbake når som helst.",
+  "menu.signOut": "Logg ut",
+  "menu.signIn": "Logg inn med Google",
+  "menu.quit": "Avslutt {name}",
+  "menu.license": "© {author}, {license}-lisens",
+
+  "settings.back": "Tilbake",
+  "settings.title": "Innstillinger",
+  "settings.language": "Språk",
+  "settings.accent": "Aksentfarge",
+  "settings.glass": "Glasstyrke",
+
+  "widgets.title": "Widgets",
+  "widgets.hint": "Velg hva som vises i dokken.",
+  "widget.clock.name": "Klokke",
+  "widget.clock.desc": "Klokkeslett og dato",
+  "widget.system.name": "Systembelastning",
+  "widget.system.desc": "CPU- og minnebruk",
+  "widget.battery.name": "Batteri",
+  "widget.battery.desc": "Ladenivå og ladestatus",
+  "widget.timer.name": "Tidtaker",
+  "widget.timer.desc": "Fokustimer: 5, 15, 25 eller 45 minutter",
+  "widget.weather.name": "Vær",
+  "widget.weather.desc": "Gjeldende temperatur for byen din",
+  "widget.weather.city": "By",
+  "widget.weather.privacy": "Bynavnet ditt sendes til Open-Meteo for å hente været.",
+  "widget.weather.setCity": "Velg en by",
+  "widget.weather.unavailable": "Vær utilgjengelig",
+
+  "battery.charging": "Lader",
+  "timer.start": "Start",
+  "timer.pause": "Pause",
+  "timer.reset": "Nullstill",
+  "timer.length": "Endre lengde",
+
+  "weather.clear": "Klart",
+  "weather.partly": "Delvis skyet",
+  "weather.overcast": "Overskyet",
+  "weather.fog": "Tåke",
+  "weather.drizzle": "Yr",
+  "weather.rain": "Regn",
+  "weather.snow": "Snø",
+  "weather.showers": "Byger",
+  "weather.thunder": "Tordenvær",
+
+  "toast.taskbarRestored": "Windows-oppgavelinjen er gjenopprettet",
+  "toast.timerDone": "Tiden er ute",
+};
+
+export const translations: Record<Lang, Record<TKey, string>> = { en, nb };

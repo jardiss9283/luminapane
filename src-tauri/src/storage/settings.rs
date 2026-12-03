@@ -10,11 +10,28 @@ use tauri::{AppHandle, Manager};
 pub struct Settings {
     /// Hide the native Windows taskbar while LuminaPane runs. Off by default.
     pub hide_taskbar: bool,
+    /// "en", "nb", or empty to follow the system language.
+    pub language: String,
+    /// Accent color as #RRGGBB.
+    pub accent: String,
+    /// Glass tint strength, 0.1 to 0.8.
+    pub glass_opacity: f32,
+    /// Ids of the widgets shown in the dock.
+    pub widgets: Vec<String>,
+    /// City used by the weather widget.
+    pub weather_city: String,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { hide_taskbar: false }
+        Self {
+            hide_taskbar: false,
+            language: String::new(),
+            accent: "#8fa6ff".to_string(),
+            glass_opacity: 0.34,
+            widgets: vec!["clock".to_string(), "system".to_string()],
+            weather_city: String::new(),
+        }
     }
 }
 

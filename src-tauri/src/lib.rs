@@ -5,11 +5,16 @@ mod layout;
 mod storage;
 mod win32;
 
+use std::{
+    sync::Mutex,
+    time::{Duration, Instant},
+};
+
 use storage::settings::SettingsStore;
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
-    AppHandle, Manager,
+    AppHandle, Emitter, Manager,
 };
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
@@ -21,7 +26,7 @@ pub const LICENSE: &str = "MIT";
 pub fn run() {
     // The Windows taskbar must never stay hidden after a crash.
     std::panic::set_hook(Box::new(|info| {
-        win32::taskbar::restore_all();
+        win32::taskbar::emergency_restore();
         eprintln!("LuminaPane panic: {info}");
     }));
 
@@ -42,8 +47,26 @@ pub fn run() {
             commands::quit_app,
             commands::get_settings,
             commands::set_hide_taskbar,
+            commands::set_appearance,
+            commands::set_widgets,
+            commands::auth_cancel,
+            commands::auth_set_display_name,
             commands::system_stats,
         ])
+        .on_window_event(|window, event| {
+            // Closing the sign-in window before signing in quits the app; afterwards it just hides.
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "login" {
+                    let app = window.app_handle();
+                    if auth::state(app).needs_login {
+                        app.exit(0);
+                    } else {
+                        api.prevent_close();
+                        let _ = window.hide();
+                    }
+                }
+            }
+        })
         .setup(|app| {
             let handle = app.handle().clone();
             app.manage(SettingsStore::load(&handle)?);
@@ -66,10 +89,32 @@ pub fn run() {
 }
 
 /// Brings the Windows taskbar back and remembers that choice.
+/// Does nothing at all (no flicker, no disk write) if the taskbar is already visible.
 pub fn restore_taskbar_now(app: &AppHandle) {
-    win32::taskbar::restore_all();
-    let _ = app.state::<SettingsStore>().update(|s| s.hide_taskbar = false);
-    layout::refresh(app);
+    let changed = win32::taskbar::restore_all();
+    let store = app.state::<SettingsStore>();
+    let was_saved_hidden = store.get().hide_taskbar;
+    if was_saved_hidden {
+        let _ = store.update(|s| s.hide_taskbar = false);
+    }
+    if changed || was_saved_hidden {
+        layout::refresh(app);
+        let _ = app.emit("taskbar-restored", ());
+    }
+}
+
+/// Holding the hotkey makes Windows repeat it; only the first press counts.
+fn hotkey_is_repeat() -> bool {
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    let now = Instant::now();
+    if let Some(previous) = *last {
+        if now.duration_since(previous) < Duration::from_millis(800) {
+            return true;
+        }
+    }
+    *last = Some(now);
+    false
 }
 
 /// Ctrl+Alt+Shift+R restores the Windows taskbar at any time.
@@ -77,7 +122,7 @@ fn register_emergency_hotkey(app: &AppHandle) -> Result<(), Box<dyn std::error::
     app.plugin(
         tauri_plugin_global_shortcut::Builder::new()
             .with_handler(|app, _shortcut, event| {
-                if event.state() == ShortcutState::Pressed {
+                if event.state() == ShortcutState::Pressed && !hotkey_is_repeat() {
                     restore_taskbar_now(app);
                 }
             })

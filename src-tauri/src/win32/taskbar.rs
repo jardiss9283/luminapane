@@ -1,11 +1,14 @@
 // LuminaPane (c) 2026 Thor, MIT
 //! Hide and restore the native Windows taskbar (primary and secondary monitors).
 //! While hidden, a watchdog re-hides it if Explorer shows it again.
-//! `restore_all` is called on exit, on panic and from the emergency hotkey.
+//!
+//! All hide/show work is serialized by `GUARD`, and only windows whose state
+//! actually needs to change are touched. That keeps the restore hotkey from
+//! flickering the taskbar or racing the watchdog.
 use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
-        Once,
+        Mutex, Once,
     },
     thread,
     time::Duration,
@@ -19,6 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 static HIDDEN: AtomicBool = AtomicBool::new(false);
 static WATCHDOG: Once = Once::new();
+static GUARD: Mutex<()> = Mutex::new(());
 
 fn taskbar_windows() -> Vec<HWND> {
     let mut found = Vec::new();
@@ -42,11 +46,19 @@ fn taskbar_windows() -> Vec<HWND> {
     found
 }
 
-fn apply(show: bool) {
-    for hwnd in taskbar_windows() {
-        unsafe {
-            let _ = ShowWindow(hwnd, if show { SW_SHOWNA } else { SW_HIDE });
-        }
+fn is_visible(hwnd: HWND) -> bool {
+    unsafe { IsWindowVisible(hwnd).as_bool() }
+}
+
+fn show(hwnd: HWND) {
+    unsafe {
+        let _ = ShowWindow(hwnd, SW_SHOWNA);
+    }
+}
+
+fn hide(hwnd: HWND) {
+    unsafe {
+        let _ = ShowWindow(hwnd, SW_HIDE);
     }
 }
 
@@ -55,30 +67,59 @@ pub fn is_hidden() -> bool {
 }
 
 pub fn set_hidden(hidden: bool) {
-    HIDDEN.store(hidden, Ordering::SeqCst);
-    apply(!hidden);
-    if hidden {
-        start_watchdog();
+    if !hidden {
+        restore_all();
+        return;
     }
+    HIDDEN.store(true, Ordering::SeqCst);
+    {
+        let _guard = GUARD.lock().unwrap_or_else(|e| e.into_inner());
+        for hwnd in taskbar_windows() {
+            if is_visible(hwnd) {
+                hide(hwnd);
+            }
+        }
+    }
+    start_watchdog();
 }
 
-/// Always safe to call, even if the taskbar was never hidden.
-pub fn restore_all() {
-    set_hidden(false);
+/// Shows the taskbar again. Returns true if anything actually changed, so callers
+/// can stay silent when the taskbar was already visible.
+pub fn restore_all() -> bool {
+    // Clear the flag first: a watchdog pass that starts after this sees `false`.
+    let was_hidden = HIDDEN.swap(false, Ordering::SeqCst);
+    let _guard = GUARD.lock().unwrap_or_else(|e| e.into_inner());
+    let mut changed = was_hidden;
+    for hwnd in taskbar_windows() {
+        if !is_visible(hwnd) {
+            show(hwnd);
+            changed = true;
+        }
+    }
+    changed
+}
+
+/// For the panic hook: never takes a lock, so it cannot deadlock.
+pub fn emergency_restore() {
+    HIDDEN.store(false, Ordering::SeqCst);
+    for hwnd in taskbar_windows() {
+        if !is_visible(hwnd) {
+            show(hwnd);
+        }
+    }
 }
 
 fn start_watchdog() {
     WATCHDOG.call_once(|| {
         thread::spawn(|| loop {
             thread::sleep(Duration::from_millis(1500));
+            let _guard = GUARD.lock().unwrap_or_else(|e| e.into_inner());
             if !is_hidden() {
                 continue;
             }
             for hwnd in taskbar_windows() {
-                unsafe {
-                    if IsWindowVisible(hwnd).as_bool() {
-                        let _ = ShowWindow(hwnd, SW_HIDE);
-                    }
+                if is_visible(hwnd) {
+                    hide(hwnd);
                 }
             }
         });
