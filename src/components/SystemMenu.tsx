@@ -30,7 +30,7 @@ export default function SystemMenu({ info, auth, settings, onClose, onSettings, 
   }
 
   return (
-    <GlassPanel radius={22} className="menu">
+    <GlassPanel radius={22} minOpacity={0.7} className="menu">
       <header className="menu-head">
         <Avatar profile={profile} />
         <div className="menu-id">

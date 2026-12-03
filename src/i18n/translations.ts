@@ -8,6 +8,7 @@ export const LANGUAGES: { code: Lang; label: string }[] = [
 
 const en = {
   "dock.menu": "LuminaPane menu",
+  "welcome.close": "Close",
 
   "login.tabSignIn": "Sign in",
   "login.tabSignUp": "Sign up",
@@ -23,9 +24,32 @@ const en = {
   "login.nameTitle": "Choose a display name",
   "login.nameField": "Display name",
   "login.nameCreate": "Create profile",
-  "login.notConfigured":
-    "Google sign-in is not set up in this build. The developer needs to add a Google client ID (see docs/GOOGLE_SETUP.md).",
+  "login.notConfigured": "Google sign-in is not set up in this build yet.",
+  "login.devTitle": "Developer setup",
+  "login.devHelp":
+    "Paste the Desktop-app client from Google Cloud to try sign-in now. It is saved on this PC only. For installers other people use, build with it (docs/GOOGLE_SETUP.md).",
+  "login.devId": "Google client ID",
+  "login.devSecret": "Google client secret",
+  "login.devSave": "Save",
   "login.madeBy": "Made by {author}",
+
+  "wizard.step": "{n} / {total}",
+  "wizard.langTitle": "Welcome to LuminaPane",
+  "wizard.langPick": "Select your preferred language",
+  "wizard.langHint": "The dock switches as soon as you pick.",
+  "wizard.styleTitle": "Style your glass dock",
+  "wizard.stylePick": "Pick a glass tint",
+  "wizard.widgetsTitle": "Choose your widgets",
+  "wizard.widgetsPick": "Pick what shows in the dock. You can change this later.",
+  "wizard.next": "Next",
+  "wizard.finish": "Finish",
+
+  "tint.crystal": "Crystal",
+  "tint.azure": "Azure",
+  "tint.violet": "Violet",
+  "tint.mint": "Mint",
+  "tint.smoked": "Smoked",
+  "tint.rose": "Rose",
 
   "menu.guest": "Guest",
   "menu.notSignedIn": "Not signed in",
@@ -42,11 +66,13 @@ const en = {
   "settings.back": "Back",
   "settings.title": "Settings",
   "settings.language": "Language",
-  "settings.accent": "Accent color",
+  "settings.tint": "Glass tint",
   "settings.glass": "Glass strength",
 
   "widgets.title": "Widgets",
   "widgets.hint": "Choose what appears in the dock.",
+  "widget.apps.name": "Quick launch",
+  "widget.apps.desc": "Files, browser, terminal, calculator, notepad, settings",
   "widget.clock.name": "Clock",
   "widget.clock.desc": "Time and date",
   "widget.system.name": "System load",
@@ -61,6 +87,13 @@ const en = {
   "widget.weather.privacy": "Your city name is sent to Open-Meteo to look up the weather.",
   "widget.weather.setCity": "Set a city",
   "widget.weather.unavailable": "Weather unavailable",
+
+  "app.files": "Files",
+  "app.browser": "Browser",
+  "app.terminal": "Terminal",
+  "app.calculator": "Calculator",
+  "app.notepad": "Notepad",
+  "app.settings": "Windows Settings",
 
   "battery.charging": "Charging",
   "timer.start": "Start",
@@ -86,6 +119,7 @@ export type TKey = keyof typeof en;
 
 const nb: Record<TKey, string> = {
   "dock.menu": "LuminaPane-meny",
+  "welcome.close": "Lukk",
 
   "login.tabSignIn": "Logg inn",
   "login.tabSignUp": "Registrer deg",
@@ -101,9 +135,32 @@ const nb: Record<TKey, string> = {
   "login.nameTitle": "Velg et visningsnavn",
   "login.nameField": "Visningsnavn",
   "login.nameCreate": "Opprett profil",
-  "login.notConfigured":
-    "Google-innlogging er ikke satt opp i denne versjonen. Utvikleren må legge inn en Google-klient-ID (se docs/GOOGLE_SETUP.md).",
+  "login.notConfigured": "Google-innlogging er ikke satt opp i denne versjonen ennå.",
+  "login.devTitle": "Utvikleroppsett",
+  "login.devHelp":
+    "Lim inn Desktop-klienten fra Google Cloud for å teste innlogging nå. Den lagres bare på denne PC-en. For installasjonsfiler andre bruker, bygg med den (docs/GOOGLE_SETUP.md).",
+  "login.devId": "Google-klient-ID",
+  "login.devSecret": "Google-klienthemmelighet",
+  "login.devSave": "Lagre",
   "login.madeBy": "Laget av {author}",
+
+  "wizard.step": "{n} / {total}",
+  "wizard.langTitle": "Velkommen til LuminaPane",
+  "wizard.langPick": "Velg språk",
+  "wizard.langHint": "Dokken bytter språk med en gang du velger.",
+  "wizard.styleTitle": "Stil glassdokken din",
+  "wizard.stylePick": "Velg en glassfarge",
+  "wizard.widgetsTitle": "Velg widgetene dine",
+  "wizard.widgetsPick": "Velg hva som vises i dokken. Du kan endre det senere.",
+  "wizard.next": "Neste",
+  "wizard.finish": "Ferdig",
+
+  "tint.crystal": "Krystall",
+  "tint.azure": "Asur",
+  "tint.violet": "Fiolett",
+  "tint.mint": "Mynte",
+  "tint.smoked": "Røyk",
+  "tint.rose": "Rosa",
 
   "menu.guest": "Gjest",
   "menu.notSignedIn": "Ikke logget inn",
@@ -120,11 +177,13 @@ const nb: Record<TKey, string> = {
   "settings.back": "Tilbake",
   "settings.title": "Innstillinger",
   "settings.language": "Språk",
-  "settings.accent": "Aksentfarge",
+  "settings.tint": "Glassfarge",
   "settings.glass": "Glasstyrke",
 
   "widgets.title": "Widgets",
   "widgets.hint": "Velg hva som vises i dokken.",
+  "widget.apps.name": "Hurtigstart",
+  "widget.apps.desc": "Filer, nettleser, terminal, kalkulator, notisblokk, innstillinger",
   "widget.clock.name": "Klokke",
   "widget.clock.desc": "Klokkeslett og dato",
   "widget.system.name": "Systembelastning",
@@ -139,6 +198,13 @@ const nb: Record<TKey, string> = {
   "widget.weather.privacy": "Bynavnet ditt sendes til Open-Meteo for å hente været.",
   "widget.weather.setCity": "Velg en by",
   "widget.weather.unavailable": "Vær utilgjengelig",
+
+  "app.files": "Filer",
+  "app.browser": "Nettleser",
+  "app.terminal": "Terminal",
+  "app.calculator": "Kalkulator",
+  "app.notepad": "Notisblokk",
+  "app.settings": "Windows-innstillinger",
 
   "battery.charging": "Lader",
   "timer.start": "Start",

@@ -25,7 +25,10 @@ export interface Settings {
   hideTaskbar: boolean;
   /** "en", "nb", or "" to follow the system language. */
   language: string;
-  accent: string;
+  /** Glass tint preset id, see ThemeEngine. */
+  tint: string;
+  /** False until the first-launch wizard has been finished. */
+  setupDone: boolean;
   glassOpacity: number;
   /** Ids of the widgets shown in the dock. */
   widgets: string[];
@@ -33,7 +36,7 @@ export interface Settings {
 }
 
 export interface Theme {
-  accent: string;
+  tint: string;
   glassOpacity: number;
 }
 

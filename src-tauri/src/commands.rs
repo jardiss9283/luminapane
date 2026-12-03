@@ -89,22 +89,21 @@ pub fn system_stats() -> Result<telemetry::SystemStats, String> {
     telemetry::read()
 }
 
-/// Saves language, accent color and glass strength after validating them.
+const TINTS: [&str; 6] = ["crystal", "azure", "violet", "mint", "smoked", "rose"];
+
+/// Saves language, glass tint and glass strength after validating them.
 #[tauri::command]
 pub fn set_appearance(
     app: AppHandle,
     language: String,
-    accent: String,
+    tint: String,
     glass_opacity: f32,
 ) -> Result<Settings, String> {
     if !matches!(language.as_str(), "" | "en" | "nb") {
         return Err("Unsupported language.".to_string());
     }
-    let accent_ok = accent.len() == 7
-        && accent.starts_with('#')
-        && accent[1..].chars().all(|c| c.is_ascii_hexdigit());
-    if !accent_ok {
-        return Err("The accent color must look like #RRGGBB.".to_string());
+    if !TINTS.contains(&tint.as_str()) {
+        return Err("Unknown glass tint.".to_string());
     }
     if !glass_opacity.is_finite() {
         return Err("Invalid glass opacity.".to_string());
@@ -112,7 +111,7 @@ pub fn set_appearance(
     let opacity = glass_opacity.clamp(0.1, 0.8);
     app.state::<SettingsStore>().update(|s| {
         s.language = language;
-        s.accent = accent;
+        s.tint = tint;
         s.glass_opacity = opacity;
     })
 }
@@ -127,7 +126,7 @@ pub fn auth_set_display_name(app: AppHandle, name: String) -> Result<Profile, St
     auth::set_display_name(&app, &name)
 }
 
-const WIDGET_IDS: [&str; 5] = ["clock", "system", "battery", "timer", "weather"];
+const WIDGET_IDS: [&str; 6] = ["apps", "clock", "system", "battery", "timer", "weather"];
 
 /// Chooses which widgets the dock shows, and the weather city.
 #[tauri::command]
@@ -149,4 +148,38 @@ pub fn set_widgets(app: AppHandle, widgets: Vec<String>, weather_city: String) -
         s.widgets = chosen;
         s.weather_city = city;
     })
+}
+
+#[tauri::command]
+pub fn auth_save_google_config(app: AppHandle, client_id: String, client_secret: String) -> Result<(), String> {
+    auth::save_google_config(&app, &client_id, &client_secret)
+}
+
+/// Marks the first-launch wizard as finished and opens the dock.
+#[tauri::command]
+pub fn complete_setup(app: AppHandle) -> Result<(), String> {
+    app.state::<SettingsStore>().update(|s| s.setup_done = true)?;
+    layout::show_dock(&app).map_err(|e| e.to_string())
+}
+
+/// Starts one of a fixed set of Windows apps. Only these ids are accepted.
+#[tauri::command]
+pub fn launch_app(id: String) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let target = match id.as_str() {
+        "files" => "explorer.exe",
+        "browser" => "microsoft-edge:",
+        "terminal" => "wt.exe",
+        "calculator" => "calc.exe",
+        "notepad" => "notepad.exe",
+        "settings" => "ms-settings:",
+        _ => return Err("Unknown app.".to_string()),
+    };
+    std::process::Command::new("cmd")
+        .args(["/C", "start", "", target])
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }

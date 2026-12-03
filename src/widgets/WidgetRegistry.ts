@@ -2,6 +2,7 @@
 import type { ComponentType } from "react";
 import type { TKey } from "../i18n/translations";
 import type { Settings } from "../types/luminapane";
+import AppsWidget from "./AppsWidget";
 import BatteryWidget from "./BatteryWidget";
 import ClockWidget from "./ClockWidget";
 import SystemWidget from "./SystemWidget";
@@ -18,6 +19,7 @@ export interface WidgetDef {
 
 /** Every widget a user can switch on, in dock order. Ids must match the Rust allow-list. */
 export const WIDGETS: WidgetDef[] = [
+  { id: "apps", nameKey: "widget.apps.name", descKey: "widget.apps.desc", Component: AppsWidget },
   { id: "clock", nameKey: "widget.clock.name", descKey: "widget.clock.desc", Component: ClockWidget },
   { id: "weather", nameKey: "widget.weather.name", descKey: "widget.weather.desc", Component: WeatherWidget },
   { id: "timer", nameKey: "widget.timer.name", descKey: "widget.timer.desc", Component: TimerWidget },

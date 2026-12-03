@@ -40,7 +40,7 @@ $env:LUMINAPANE_GOOGLE_CLIENT_SECRET = "..."
 npm run tauri build
 ```
 
-**Quick testing without rebuilding:** create `%APPDATA%\com.thor.luminapane\config.json`:
+**Quick testing without rebuilding:** on the sign-in screen open **Developer setup**, paste the client ID and secret and press Save. Or create `%APPDATA%\com.thor.luminapane\config.json`:
 
 ```json
 { "google_client_id": "xxxx.apps.googleusercontent.com", "google_client_secret": "..." }

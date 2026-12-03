@@ -1,7 +1,7 @@
 // LuminaPane (c) 2026 Thor, MIT
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { bus } from "../engine/EventBus";
-import { getTheme, hexToRgb01 } from "../engine/ThemeEngine";
+import { getTheme, hexToRgb01, tintById } from "../engine/ThemeEngine";
 
 const VERT = `#version 300 es
 in vec2 aPos;
@@ -65,8 +65,6 @@ void main() {
   outColor = vec4(col * a, a);
 }`;
 
-const BASE: [number, number, number] = [0.09, 0.11, 0.2];
-
 function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -82,13 +80,17 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string): WebG
 
 interface CanvasProps {
   radius: number;
+  /** Dialogs raise the tint so text stays readable over bright wallpapers. */
+  minOpacity: number;
   onUnavailable: () => void;
 }
 
-export function LiquidGlassCanvas({ radius, onUnavailable }: CanvasProps) {
+export function LiquidGlassCanvas({ radius, minOpacity, onUnavailable }: CanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const radiusRef = useRef(radius);
   radiusRef.current = radius;
+  const minOpacityRef = useRef(minOpacity);
+  minOpacityRef.current = minOpacity;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -181,10 +183,11 @@ export function LiquidGlassCanvas({ radius, onUnavailable }: CanvasProps) {
       }
       gl.uniform2f(uPointer, lx, ly);
       gl.uniform1f(uTime, t);
-      gl.uniform3f(uBase, BASE[0], BASE[1], BASE[2]);
-      const [ar, ag, ab] = hexToRgb01(state.theme.accent);
+      const preset = tintById(state.theme.tint);
+      gl.uniform3f(uBase, preset.base[0], preset.base[1], preset.base[2]);
+      const [ar, ag, ab] = hexToRgb01(preset.accent);
       gl.uniform3f(uAccent, ar, ag, ab);
-      gl.uniform1f(uOpacity, state.theme.glassOpacity);
+      gl.uniform1f(uOpacity, Math.max(state.theme.glassOpacity, minOpacityRef.current));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -247,13 +250,14 @@ export function LiquidGlassCanvas({ radius, onUnavailable }: CanvasProps) {
 
 interface PanelProps {
   radius?: number;
+  minOpacity?: number;
   className?: string;
   style?: CSSProperties;
   children?: ReactNode;
 }
 
 /** A glass surface. Falls back to a CSS gradient when WebGL 2 is not available. */
-export function GlassPanel({ radius = 32, className = "", style, children }: PanelProps) {
+export function GlassPanel({ radius = 32, minOpacity = 0, className = "", style, children }: PanelProps) {
   const [fallback, setFallback] = useState(false);
   const [markUnavailable] = useState(() => () => setFallback(true));
   return (
@@ -261,7 +265,7 @@ export function GlassPanel({ radius = 32, className = "", style, children }: Pan
       className={`glass ${fallback ? "glass-fallback" : ""} ${className}`.trim()}
       style={{ borderRadius: radius, ...style }}
     >
-      {!fallback && <LiquidGlassCanvas radius={radius} onUnavailable={markUnavailable} />}
+      {!fallback && <LiquidGlassCanvas radius={radius} minOpacity={minOpacity} onUnavailable={markUnavailable} />}
       {children}
     </div>
   );

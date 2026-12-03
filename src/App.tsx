@@ -2,10 +2,10 @@
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useState } from "react";
 import DockContainer from "./components/DockContainer";
-import LoginScreen from "./components/LoginScreen";
 import SettingsModal from "./components/SettingsModal";
 import WidgetPickerModal from "./components/WidgetPickerModal";
 import SystemMenu from "./components/SystemMenu";
+import Welcome from "./components/Welcome";
 import { bus } from "./engine/EventBus";
 import { applyTheme, themeFromSettings } from "./engine/ThemeEngine";
 import { I18nProvider, useI18n } from "./i18n";
@@ -27,7 +27,7 @@ function Root() {
       .then((s) => applyTheme(themeFromSettings(s)))
       .catch(() => undefined);
   }, []);
-  return windowLabel() === "login" ? <LoginScreen /> : <Dock />;
+  return windowLabel() === "login" ? <Welcome /> : <Dock />;
 }
 
 type Panel = "menu" | "settings" | "widgets" | null;

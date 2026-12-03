@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Default permissions for LuminaPane windows",
   "windows": ["login", "dock"],
-  "permissions": ["core:default", "opener:default"]
+  "permissions": ["core:default", "core:window:allow-start-dragging", "opener:default"]
 }

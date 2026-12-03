@@ -16,11 +16,16 @@ export default function DockContainer({ settings, menuOpen, onToggleMenu }: Prop
   const { t } = useI18n();
   const widgets = settings ? enabledWidgets(settings) : [];
   return (
-    <GlassPanel radius={32} className="dock-capsule">
+    <GlassPanel radius={22} className="dock-capsule">
       <button className="dock-logo" aria-label={t("dock.menu")} aria-expanded={menuOpen} onClick={onToggleMenu}>
         <LogoMark size={34} />
       </button>
-      {settings && widgets.map(({ id, Component }) => <Component key={id} settings={settings} />)}
+      {settings &&
+        widgets.map(({ id, Component }) => (
+          <div key={id} className={`dock-slot dock-slot-${id}`}>
+            <Component settings={settings} />
+          </div>
+        ))}
       <ToastOverlay />
     </GlassPanel>
   );

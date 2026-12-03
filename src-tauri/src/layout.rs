@@ -8,8 +8,8 @@ static EXPANDED: AtomicBool = AtomicBool::new(false);
 
 /// Logical (DPI-independent) sizes. The dock keeps a transparent margin of
 /// at least 22px above and below the capsule so shadows are never clipped.
-pub const DOCK_W: f64 = 720.0;
-pub const DOCK_H: f64 = 120.0;
+pub const DOCK_W: f64 = 1000.0;
+pub const DOCK_H: f64 = 104.0;
 pub const DOCK_EXPANDED_H: f64 = 560.0;
 const EDGE_GAP: f64 = 6.0;
 
@@ -110,9 +110,17 @@ pub fn show_login(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Shows whichever window fits the current sign-in state.
+/// True while the welcome window still has work to do: signing in or the first-launch wizard.
+pub fn welcome_pending(app: &AppHandle) -> bool {
+    let setup_done = app
+        .try_state::<crate::storage::settings::SettingsStore>()
+        .map_or(true, |s| s.get().setup_done);
+    crate::auth::state(app).needs_login || !setup_done
+}
+
+/// Shows whichever window fits the current state.
 pub fn show_active(app: &AppHandle) -> tauri::Result<()> {
-    if crate::auth::state(app).needs_login {
+    if welcome_pending(app) {
         show_login(app)
     } else {
         show_dock(app)

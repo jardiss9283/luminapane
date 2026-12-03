@@ -8,11 +8,12 @@ Author: Thor, jardarrostekise@gmail.com. License: MIT.
 ## What it does today
 
 - Sign in or sign up with Google (or continue without an account).
-- Glass dock above the taskbar with a menu: settings, widgets, taskbar hide/restore, sign out.
-- Widgets you can switch on and off: clock, weather, timer, battery, CPU/RAM.
-- English and Norwegian, accent colors and glass strength.
+- First-launch wizard: language, glass tint and strength, widgets.
+- Wide glass dock above the taskbar with quick-launch tiles, widget cards and a menu: settings, widgets, taskbar hide/restore, sign out.
+- Widgets you can switch on and off: quick launch, clock, weather, timer, battery, CPU/RAM.
+- English and Norwegian, six glass tints and glass strength.
 
-Still to come: frosted blur (screen capture), running apps, volume/brightness/media, clipboard.
+Still to come: refraction of the real desktop (screen capture), running-app icons and window animations, volume/brightness/media, calendar, clipboard.
 
 ## Make Google sign-in work for everyone
 

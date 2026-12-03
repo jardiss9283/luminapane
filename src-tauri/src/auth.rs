@@ -148,6 +148,23 @@ fn describe_google_error(status: reqwest::StatusCode, body: &str) -> String {
     }
 }
 
+/// Saves the Google client ID (and secret) to config.json so sign-in can be tested without rebuilding.
+pub fn save_google_config(app: &AppHandle, client_id: &str, client_secret: &str) -> Result<(), String> {
+    let id = client_id.trim();
+    let secret = client_secret.trim();
+    if !id.ends_with(".apps.googleusercontent.com") || id.len() > 200 || id.chars().any(|c| c.is_whitespace()) {
+        return Err("That does not look like a Google client ID. It ends with .apps.googleusercontent.com.".to_string());
+    }
+    if secret.len() > 200 || secret.chars().any(|c| c.is_whitespace()) {
+        return Err("The client secret looks invalid.".to_string());
+    }
+    let dir = data_dir(app)?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let json = serde_json::json!({ "google_client_id": id, "google_client_secret": secret });
+    let bytes = serde_json::to_vec_pretty(&json).map_err(|e| e.to_string())?;
+    fs::write(dir.join("config.json"), bytes).map_err(|e| e.to_string())
+}
+
 pub fn skip(app: &AppHandle) -> Result<(), String> {
     write_stored(app, &Stored { profile: None, skipped: true })
 }

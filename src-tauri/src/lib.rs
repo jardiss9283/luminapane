@@ -51,6 +51,9 @@ pub fn run() {
             commands::set_widgets,
             commands::auth_cancel,
             commands::auth_set_display_name,
+            commands::auth_save_google_config,
+            commands::complete_setup,
+            commands::launch_app,
             commands::system_stats,
         ])
         .on_window_event(|window, event| {
@@ -58,7 +61,7 @@ pub fn run() {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() == "login" {
                     let app = window.app_handle();
-                    if auth::state(app).needs_login {
+                    if layout::welcome_pending(app) {
                         app.exit(0);
                     } else {
                         api.prevent_close();

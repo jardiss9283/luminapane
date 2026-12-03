@@ -12,8 +12,10 @@ pub struct Settings {
     pub hide_taskbar: bool,
     /// "en", "nb", or empty to follow the system language.
     pub language: String,
-    /// Accent color as #RRGGBB.
-    pub accent: String,
+    /// Glass tint preset: crystal, azure, violet, mint, smoked or rose.
+    pub tint: String,
+    /// False until the first-launch setup wizard has been finished.
+    pub setup_done: bool,
     /// Glass tint strength, 0.1 to 0.8.
     pub glass_opacity: f32,
     /// Ids of the widgets shown in the dock.
@@ -27,9 +29,10 @@ impl Default for Settings {
         Self {
             hide_taskbar: false,
             language: String::new(),
-            accent: "#8fa6ff".to_string(),
+            tint: "azure".to_string(),
+            setup_done: false,
             glass_opacity: 0.34,
-            widgets: vec!["clock".to_string(), "system".to_string()],
+            widgets: vec!["apps".to_string(), "clock".to_string(), "system".to_string()],
             weather_city: String::new(),
         }
     }

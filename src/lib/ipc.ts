@@ -15,8 +15,12 @@ export const ipc = {
   quit: () => invoke<void>("quit_app"),
   getSettings: () => invoke<Settings>("get_settings"),
   setHideTaskbar: (hidden: boolean) => invoke<Settings>("set_hide_taskbar", { hidden }),
-  setAppearance: (language: string, accent: string, glassOpacity: number) =>
-    invoke<Settings>("set_appearance", { language, accent, glassOpacity }),
+  setAppearance: (language: string, tint: string, glassOpacity: number) =>
+    invoke<Settings>("set_appearance", { language, tint, glassOpacity }),
+  completeSetup: () => invoke<void>("complete_setup"),
+  launchApp: (id: string) => invoke<void>("launch_app", { id }),
+  saveGoogleConfig: (clientId: string, clientSecret: string) =>
+    invoke<void>("auth_save_google_config", { clientId, clientSecret }),
   setWidgets: (widgets: string[], weatherCity: string) => invoke<Settings>("set_widgets", { widgets, weatherCity }),
   authCancel: () => invoke<void>("auth_cancel"),
   setDisplayName: (name: string) => invoke<AuthProfile>("auth_set_display_name", { name }),
